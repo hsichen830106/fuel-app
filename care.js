@@ -2,7 +2,7 @@
 
 // 間隔只是起始值，可在 app 內點卡片修改；要和 server/Code.gs 的 setupData 一致
 export const DEFAULT_TYPES = [
-  {type: '輪胎', km: null, months: 60}, {type: '定期保養', km: 5000, months: null},
+  {type: '輪胎', km: null, months: 60}, {type: '定期保養', km: 5000, months: 6},
   {type: '其他', km: null, months: null},
 ];
 
