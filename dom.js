@@ -16,7 +16,8 @@ export const svg = (tag, props, ...kids) => fill(document.createElementNS(SVG, t
 
 export const num = (x, digits = 0) => x === null || !isFinite(x) ? '–'
   : x.toLocaleString('en-US', {minimumFractionDigits: digits, maximumFractionDigits: digits});
-export const shortDate = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+// 資料一律存 YYYY-MM-DD，畫面一律顯示 mm/dd/yy
+export const shortDate = d => `${d.slice(5, 7)}/${d.slice(8)}/${d.slice(2, 4)}`;
 export function today() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;

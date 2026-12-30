@@ -1,4 +1,4 @@
-import {h, num, today, field} from './dom.js';
+import {h, num, shortDate, today, field} from './dom.js';
 import {parseNum, fillForm, trips, checkFuel, nearestStation, recent} from './calc.js';
 
 const NEW = '\n新的加油站'; // 不可能和真的站名相同
@@ -80,7 +80,7 @@ export function render() {
   const rows = recent(data.fuel);
   el.recent.replaceChildren(...rows.length ? [h('div', {class: 'card'}, h('h2', {}, `近 ${rows.length} 次加油`), h('table', {},
     h('thead', {}, h('tr', {}, ['日期', '里程', '公升', '$'].map(t => h('th', {}, t)))),
-    h('tbody', {}, rows.map(f => h('tr', {}, [f.date.slice(2).replaceAll('-', '/'), num(f.odo), num(f.liters, 2), num(f.total)].map(x => h('td', {class: 'num'}, x)))))))] : []);
+    h('tbody', {}, rows.map(f => h('tr', {}, [shortDate(f.date), num(f.odo), num(f.liters, 2), num(f.total)].map(x => h('td', {class: 'num'}, x)))))))] : []);
 }
 
 // 切到加油頁或回到前景：沒動過的日期要換成今天，地點重新定位

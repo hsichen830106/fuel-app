@@ -34,7 +34,7 @@ function meter(used, title, left, right) {
     h('div', {class: 'row sub num'}, h('span', {}, left), h('span', {}, right)));
 }
 const kmMeter = (t, s) => meter(s.kmUsed, '里程已用', `已跑 ${num(s.used)} km`, s.kmLeft >= 0 ? `還剩 ${num(s.kmLeft)} km` : `間隔 ${num(t.km)} km`);
-const timeMeter = (t, s) => meter(s.timeUsed, '時間已用', `${s.record.date.replaceAll('-', '/')} 起`, s.daysLeft >= 0 ? `還剩 ${num(s.daysLeft)} 天` : `期限 ${t.months} 個月`);
+const timeMeter = (t, s) => meter(s.timeUsed, '時間已用', `${shortDate(s.record.date)} 起`, s.daysLeft >= 0 ? `還剩 ${num(s.daysLeft)} 天` : `期限 ${t.months} 個月`);
 
 function ring(t, s) {
   const c = 2 * Math.PI * 68;
@@ -54,7 +54,7 @@ function card(t, s) {
   if (!s) return h('button', props, title, h('p', {class: 'sub num'}, every(t)), h('p', {class: 'sub'}, '新增一次紀錄後顯示已用 %'));
   if (t.type === TIRE && t.months) {
     return h('button', props, h('div', {class: 'tire'},
-      h('div', {}, title, h('p', {class: 'sub'}, `${s.record.date.replaceAll('-', '/')} 更換`),
+      h('div', {}, title, h('p', {class: 'sub'}, `${shortDate(s.record.date)} 更換`),
         s.record.dot && h('p', {class: 'sub'}, `製造週年 ${s.record.dot}`),
         h('p', {class: 'v num'}, num(s.used)), h('p', {class: 'sub'}, 'km 已使用')), ring(t, s)),
       t.km && h('div', {class: 'gap'}, kmMeter(t, s)));
