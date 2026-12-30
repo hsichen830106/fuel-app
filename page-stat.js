@@ -1,5 +1,5 @@
 import {h, svg, num, shortDate, today} from './dom.js';
-import {tiles} from './page-care.js';
+import {tiles, figure, pair} from './page-care.js';
 import {trips, summary, monthly, stationStats} from './calc.js';
 
 let ctx, root, picked = null; // picked：趨勢圖選取的紀錄 id，null 代表最新一筆
@@ -35,12 +35,13 @@ function empty() {
 function versus(last, avg) {
   if (last === null) return null;
   const pct = Math.round((last / avg - 1) * 100);
-  return h('b', {}, pct ? `比平均${pct > 0 ? '高' : '低'} ${Math.abs(pct)}%` : '和平均差不多');
+  return pair('比平均', pct ? `${pct > 0 ? '高' : '低'} ${Math.abs(pct)}%` : '差不多');
 }
 
 function stats({last, avg}) {
-  const tile = (title, value, mean, diff) => h('div', {class: 'card'}, h('h2', {}, title), h('strong', {class: 'num'}, value), h('p', {class: 'sub'}, '平均 ' + mean, h('br'), diff));
-  return h('div', {class: 'stats'}, tile('最近油耗', num(last.eco, 1), num(avg.eco, 1) + ' km/L', versus(last.eco, avg.eco)), tile('每公里油錢', '$' + num(last.perKm, 1), '$' + num(avg.perKm, 1), versus(last.perKm, avg.perKm)));
+  const tile = (title, value, unit, mean, diff) => h('div', {class: 'card'}, h('h2', {}, title), figure(value, unit), pair('平均', mean), diff);
+  return h('div', {class: 'stats'}, tile('最近油耗', num(last.eco, 1), 'km/L', num(avg.eco, 1), versus(last.eco, avg.eco)),
+    tile('每公里油錢', '$' + num(last.perKm, 1), '/km', '$' + num(avg.perKm, 1), versus(last.perKm, avg.perKm)));
 }
 
 function trend(fuel, care, gaps) {

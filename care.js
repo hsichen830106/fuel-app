@@ -61,5 +61,5 @@ export const period = months => months % 12 === 0 ? `${months / 12} 年` : `${mo
 export function headline(type, s) {
   if (!s || s.level === 'none') return null;
   const byTime = s.kmUsed === null || s.timeUsed > s.kmUsed;
-  return {pct: wholePct(byTime ? s.timeUsed : s.kmUsed) + '%', label: byTime ? period(type.months) + '期限已用' : '里程已用'};
+  return {pct: wholePct(byTime ? s.timeUsed : s.kmUsed) + '%', byTime};
 }

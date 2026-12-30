@@ -108,12 +108,13 @@ dialog .msg{margin:0 0 10px;min-height:20px}
 dialog .ok{background:var(--grad);color:#fff;font-weight:600}
 
 .credit{margin-top:22px;text-align:center;font-size:12px} .credit a{color:inherit}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px min(16px,4vw)}
 .stats+.card{margin-top:18px}
-.stats .card{margin:0;padding:18px}
-.stats .sub b{color:var(--ink)}
+.stats .card{margin:0;padding:18px min(18px,4vw)}
+.pair{display:flex;justify-content:space-between;gap:4px}.pair b{color:var(--ink);font-weight:600;text-align:right}
+.figure{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;margin:4px 0}
 .go{color:var(--sub);font-size:22px;line-height:1;margin:-3px 0}
-.stats strong{display:block;font-size:min(36px,9.2vw);font-weight:600;line-height:1.25;margin-top:4px}
+.stats strong{display:block;font-size:min(36px,9.2vw);font-weight:600;line-height:1.25}
 .chart{display:block;width:100%;height:auto;touch-action:pan-y;margin-top:8px}
 .chart text{font-size:12px;fill:var(--sub)}
 .read{min-height:40px;margin-top:4px} .read b{color:var(--ink)}

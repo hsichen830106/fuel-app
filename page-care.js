@@ -64,14 +64,22 @@ function card(t, s) {
     !t.km && !t.months && h('p', {class: 'sub num'}, `已跑 ${num(s.used)} km`));
 }
 
+// 首頁小卡的版面：大數字帶單位，下面每行標籤靠左、數值靠右
+export const figure = (value, unit) => h('p', {class: 'figure'}, h('strong', {class: 'num'}, value), h('span', {class: 'sub'}, unit));
+export const pair = (label, value) => h('p', {class: 'sub pair num'}, h('span', {}, label), h('b', {}, value));
+
 // 首頁的保養摘要，點一下到保養頁
 export function tiles(data, open) {
   const odo = currentOdo(data);
   return allTypes(data).flatMap(t => {
     const s = careStatus(t, data.care, odo, today()), top = headline(t, s);
     if (!top) return [];
-    return [h('button', {class: 'card ' + s.level, onclick: open}, h('div', {class: 'row'}, h('h2', {}, t.type), h('span', {class: 'go', 'aria-hidden': 'true'}, '›')), h('strong', {class: 'num'}, top.pct),
-      h('p', {class: 'sub'}, top.label, h('br'), flag(s) ?? (t.type !== TIRE && s.kmLeft !== null ? `還剩 ${num(s.kmLeft)} km` : `已跑 ${num(s.used)} km`)))];
+    const limit = top.byTime ? pair('期限', period(t.months)) : pair('間隔', `${num(t.km)} km`);
+    const state = s.level === 'due' ? h('p', {class: 'sub'}, flag(s))
+      : s.level === 'warn' ? pair(flag(s), top.byTime ? `剩 ${num(s.daysLeft)} 天` : `剩 ${num(s.kmLeft)} km`)
+      : t.type !== TIRE && s.kmLeft !== null ? pair('還剩', `${num(s.kmLeft)} km`) : pair('已跑', `${num(s.used)} km`);
+    return [h('button', {class: 'card ' + s.level, onclick: open}, h('div', {class: 'row'}, h('h2', {}, t.type), h('span', {class: 'go', 'aria-hidden': 'true'}, '›')),
+      figure(top.pct, '已用'), limit, state)];
   });
 }
 
