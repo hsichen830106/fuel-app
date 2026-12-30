@@ -23,6 +23,7 @@
 }}
 *,*::before,*::after{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
+html{touch-action:manipulation} /* 關掉點兩下放大，保留兩指縮放 */
 html,body{height:100%;background-color:var(--top)} /* iOS 用這個顏色填狀態列 */
 body{font-family:"Avenir Next","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background-image:var(--out);display:grid;place-items:center;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit;border:0;background:none;border-radius:0;outline:0;padding:0}
@@ -90,6 +91,8 @@ nav [aria-current] svg{fill:url(#g)}
 .bar u::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--blue)}
 .warn .bar i,.warn .bar u::after{background:var(--warn-bar)} .due .bar i,.due .bar u::after{background:var(--due-bar)}
 .bar s{position:absolute;top:-9px;width:6px;height:28px;margin-left:-3px;border-radius:3px;background:var(--due-bar);box-shadow:0 0 0 2px var(--knob),0 2px 6px rgba(20,30,40,.4)}
+.inspect{margin:8px 0 4px}.notice{padding:16px 20px;margin-bottom:16px}.notice .inspect{margin-bottom:0}.notice.row{display:flex}
+.next{font-size:14px;color:var(--sub);white-space:nowrap}.next strong{font-size:28px;font-weight:600;color:var(--ink)}
 .time-mark{font-size:13px;font-weight:600;line-height:1.5;margin-top:4px;color:var(--due)}
 .time-mark span:first-child::before{content:"";display:inline-block;width:4px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--due-bar)}
 .flag{font-size:13px;font-weight:600} .warn .flag{color:var(--warn)} .due .flag,.due .pct,.stats .due strong{color:var(--due)}

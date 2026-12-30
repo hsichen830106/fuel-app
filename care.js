@@ -3,6 +3,7 @@
 // 間隔只是起始值，可在 app 內點卡片修改；要和 server/Code.gs 的 setupData 一致
 export const DEFAULT_TYPES = [
   {type: '輪胎', km: null, months: 60}, {type: '定期保養', km: 5000, months: 6},
+  {type: '驗車', km: null, months: null}, {type: '洗車', km: null, months: null}, {type: '維修', km: null, months: null},
   {type: '其他', km: null, months: null},
 ];
 
@@ -54,7 +55,41 @@ export function currentOdo(data) {
   return Math.max(0, ...data.fuel.map(f => f.odo), ...data.care.map(c => c.odo));
 }
 
+// 行照上的指定檢驗日，每年固定兩次，前後一個月內都能驗。不能用上次驗車日推算，否則會越來越偏
+export const INSPECT = '驗車';
+const INSPECT_DAYS = ['01-17', '07-17'];
+
+export function inspection(care, today) {
+  const last = care.filter(c => c.type === INSPECT).map(c => c.date).sort().at(-1);
+  const year = Number((last ?? today).slice(0, 4));
+  const dates = [year - 1, year, year + 1].flatMap(y => INSPECT_DAYS.map(d => `${y}-${d}`));
+  const close = d => iso(addMonths(d, 1));
+  let due;
+  if (last) {
+    // 紀錄算在最接近的指定日，下一次就是再下一個
+    const gap = d => Math.abs(utc(d) - utc(last));
+    due = dates[dates.reduce((k, d, i) => gap(d) < gap(dates[k]) ? i : k, 0) + 1];
+  } else due = dates.find(d => close(d) >= today);
+  const open = iso(addMonths(due, -1));
+  return {due, open, close: close(due), daysLeft: Math.round((utc(due) - utc(today)) / DAY),
+    level: today < open ? 'ok' : today <= due ? 'warn' : 'due'};
+}
+
+export const WASH = '洗車';
+export function daysSinceWash(care, today) {
+  const last = care.filter(c => c.type === WASH).map(c => c.date).sort().at(-1);
+  return last ? {last, days: Math.round((utc(today) - utc(last)) / DAY)} : null;
+}
+
+// 各項目花了多少，多的在前
+export function costByType(care) {
+  const totals = new Map();
+  for (const c of care) if (c.cost !== null) totals.set(c.type, (totals.get(c.type) ?? 0) + c.cost);
+  return [...totals].map(([type, total]) => ({type, total})).sort((a, b) => b.total - a.total);
+}
+
 export const TIRE = '輪胎';
+export const SERVICE = '定期保養';
 export const period = months => months % 12 === 0 ? `${months / 12} 年` : `${months} 個月`;
 
 // 首頁只放一個數字：一律是已用 %，看用得較多的那種間隔

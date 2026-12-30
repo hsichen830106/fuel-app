@@ -30,6 +30,14 @@ export function trips(fuel, gaps = []) {
   });
 }
 
+// 下次加油里程 = 最近一次的里程 + 前 5 次加油間隔的平均。跨過缺口的間隔不算
+export function nextFill(fuel, gaps) {
+  const t = trips(fuel, gaps).filter(x => x.eco !== null).slice(-5);
+  if (!t.length) return null;
+  const range = sum(t, 'km') / t.length;
+  return {odo: byOdo(fuel).at(-1).odo + range, range, count: t.length};
+}
+
 export function summary(fuel, gaps) {
   const all = trips(fuel, gaps);
   if (!all.length) return null;

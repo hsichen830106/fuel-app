@@ -1,6 +1,7 @@
 import {h, svg, num, shortDate, today} from './dom.js';
-import {tiles, figure, pair} from './page-care.js';
-import {trips, summary, monthly, stationStats} from './calc.js';
+import {tiles, inspectNotice, figure, pair} from './page-care.js';
+import {trips, summary, monthly, stationStats, nextFill} from './calc.js';
+import {costByType, INSPECT, WASH} from './care.js';
 
 let ctx, root, picked = null; // picked：趨勢圖選取的紀錄 id，null 代表最新一筆
 
@@ -20,11 +21,16 @@ function credit() {
 
 export function render() {
   const {fuel, care, gaps} = ctx.store.data(), s = summary(fuel, gaps);
-  const upkeep = tiles(ctx.store.data(), () => ctx.show('care'));
+  const toCare = () => ctx.show('care'), upkeep = tiles(ctx.store.data(), toCare);
   const opened = root.querySelector('details')?.open;
-  root.replaceChildren(...[s ? stats(s) : fuel.length ? h('div', {class: 'card'}, h('p', {class: 'sub'}, '再加一次油就能看到油耗。')) : empty(),
+  root.replaceChildren(...[inspectNotice(ctx.store.data(), toCare), next(nextFill(fuel, gaps)), s ? stats(s) : fuel.length ? h('div', {class: 'card'}, h('p', {class: 'sub'}, '再加一次油就能看到油耗。')) : empty(),
     upkeep.length && h('div', {class: 'stats gap'}, upkeep), s?.avg.eco != null && trend(fuel, care, gaps),
     fuel.length && months(fuel, gaps), fuel.length && stations(fuel), care.length && costs(care), fuel.length && records(fuel, gaps, opened)].filter(Boolean));
+}
+
+function next(n) {
+  return n && h('div', {class: 'card notice row'}, h('div', {}, h('h2', {}, '預計下次加油'), h('p', {class: 'sub num'}, `前 ${n.count} 次平均 ${num(n.range)} km`)),
+    h('p', {class: 'next num'}, h('strong', {}, num(n.odo)), ' km'));
 }
 
 function empty() {
@@ -46,9 +52,9 @@ function stats({last, avg}) {
 
 function trend(fuel, care, gaps) {
   const rows = trips(fuel, gaps).filter(t => t.eco !== null).slice(-10);
-  // 保養標在同一天或之後最近的一次加油
+  // 保養標在同一天或之後最近的一次加油；驗車和洗車不影響油耗，不標
   const labels = rows.map(r => r.note.replace(/[（(]?待確認[）)]?/g, '').trim());
-  for (const c of care) {
+  for (const c of care.filter(c => c.type !== INSPECT && c.type !== WASH)) {
     const i = rows.findIndex(r => r.date >= c.date);
     if (i > 0 || (i === 0 && rows[0].date === c.date)) (rows[i].care ??= []).push(c.type);
   }
@@ -127,7 +133,9 @@ function stations(fuel) {
 
 function costs(care) {
   const missing = care.filter(c => c.cost === null).length;
-  return h('div', {class: 'card gap'}, h('div', {class: 'row'}, h('h2', {}, '保養費總額'), h('span', {class: 'pct num'}, '$' + num(care.reduce((s, c) => s + (c.cost ?? 0), 0)))),
+  const rows = costByType(care);
+  return h('div', {class: 'card gap'}, h('div', {class: 'row'}, h('h2', {}, '養車費用'), h('span', {class: 'pct num'}, '$' + num(rows.reduce((s, r) => s + r.total, 0)))),
+    h('p', {class: 'sub'}, '不含油錢'), rows.map(r => h('div', {class: 'row list'}, h('span', {}, r.type), h('span', {class: 'num'}, '$' + num(r.total)))),
     missing > 0 && h('p', {class: 'sub'}, `${missing} 筆未填費用，可在試算表補上。`));
 }
 
