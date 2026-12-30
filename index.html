@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e0e7ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#232a32" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="加油紀錄">
+<title>加油紀錄</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+  <linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop class="s1"/><stop class="s2" offset="1"/></linearGradient>
+  <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop class="s3"/><stop class="s4" offset="1"/></linearGradient>
+</defs></svg>
+<div class="phone">
+  <main>
+    <section id="p-connect" hidden></section>
+    <section id="p-fuel" hidden></section>
+    <section id="p-care" hidden></section>
+    <section id="p-stat" hidden></section>
+  </main>
+  <div id="status" role="status" hidden></div>
+  <nav aria-label="主選單" hidden>
+    <button data-p="stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h4v8H4zM10 4h4v16h-4zM16 9h4v11h-4z"/></svg>首頁</button>
+    <button data-p="fuel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v7h1a2 2 0 0 1 2 2v3.500a1 1 0 0 0 2 0V10l-3-3 1.200-1.200 3.300 3.300c.3.3.5.7.5 1.100v7.300a2.700 2.700 0 0 1-5.400 0V14H14v7zM6.500 5.500V10h5V5.500z"/></svg>加油</button>
+    <button data-p="care"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.500 17.800 9.700l-3-.5-.5-3L17.500 3a6 6 0 0 0-7.700 7.700L3 17.500a2.500 2.500 0 0 0 3.500 3.500l6.800-6.800A6 6 0 0 0 21 6.500z"/></svg>保養</button>
+  </nav>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
