@@ -90,12 +90,10 @@ nav [aria-current] svg{fill:url(#g)}
 .warn .bar i,.warn .bar u::after{background:var(--warn-bar)} .due .bar i,.due .bar u::after{background:var(--due-bar)}
 .flag{font-size:13px;font-weight:600} .warn .flag{color:var(--warn)} .due .flag,.due .pct,.stats .due strong{color:var(--due)}
 .pct{font-size:22px;font-weight:600}
-.time{display:flex;overflow-x:auto;padding-top:4px;scrollbar-width:none}
-.time::-webkit-scrollbar{display:none}
-.time div{flex:1 0 96px;text-align:center;position:relative;padding-top:32px}
-.time div::before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:var(--blue)}
-.time div::after{content:"";position:absolute;top:0;left:50%;margin-left:-11px;width:22px;height:22px;border-radius:50%;background:var(--blue);border:6px solid var(--knob);box-shadow:0 2px 6px rgba(20,30,40,.4)}
-.time b,.time span{display:block}.time b{font-size:14px}
+.time>div{position:relative;padding:0 0 20px 36px}.time>div:last-child{padding-bottom:0}
+.time>div:not(:last-child)::before{content:"";position:absolute;left:9px;top:20px;bottom:-20px;width:4px;background:var(--blue)}
+.time>div::after{content:"";position:absolute;left:0;top:9px;width:22px;height:22px;border-radius:50%;background:var(--blue);border:6px solid var(--knob);box-shadow:0 2px 6px rgba(20,30,40,.4)}
+.time b{font-size:14px}
 .add{gap:10px;font-size:14px;padding-left:7px}
 .add span{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;font-size:23px;display:grid;place-items:center;line-height:1}
 dialog{border:0;margin:auto;width:min(346px,calc(100% - 36px));color:var(--ink)}

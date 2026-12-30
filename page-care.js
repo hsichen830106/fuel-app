@@ -79,12 +79,12 @@ export function render() {
   const data = ctx.store.data(), odo = currentOdo(data);
   const items = allTypes(data).filter(t => t.type !== '其他' || t.km || t.months)
     .map(t => card(t, careStatus(t, data.care, odo, today())));
-  const records = [...data.care].sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
-  const time = h('div', {class: 'time', tabindex: 0, 'aria-label': '保養紀錄'}, records.map(c =>
-    h('div', {}, h('b', {}, c.type), h('span', {class: 'sub num'}, shortDate(c.date)), h('span', {class: 'sub num'}, c.cost === null ? `${num(c.odo)} km` : `$${num(c.cost)}`))));
+  const records = [...data.care].sort((a, b) => b.date.localeCompare(a.date) || b.odo - a.odo);
+  const time = h('div', {class: 'time'}, records.map(c => h('div', {},
+    h('div', {class: 'row'}, h('b', {}, c.type), h('b', {class: 'num'}, c.cost === null ? '–' : `$${num(c.cost)}`)),
+    h('div', {class: 'row sub num'}, h('span', {}, shortDate(c.date)), h('span', {}, `${num(c.odo)} km`)))));
   list.replaceChildren(...items, h('div', {class: 'card'}, h('h2', {style: {'margin-bottom': '16px'}}, '保養紀錄'),
     records.length ? time : h('p', {class: 'sub'}, '尚無紀錄')));
-  time.scrollLeft = time.scrollWidth;
 }
 
 function openForm(title, body, onsave) {
