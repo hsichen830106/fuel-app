@@ -85,13 +85,12 @@ function meters(lat1, lng1, lat2, lng2) {
   return 2 * 6371000 * Math.asin(Math.sqrt(h));
 }
 
-export function nearestStation(stations, lat, lng, maxM = 150) {
-  let best = null, bestM = maxM;
-  for (const s of stations) {
-    const m = meters(lat, lng, s.lat, s.lng);
-    if (m <= bestM) { best = s; bestM = m; }
-  }
-  return best;
+export const AT_STATION = 150; // 公尺內視為就在這一站
+// 附近的加油站，近的在前。saved 是自己存過的站，和 listed 是同一站時用自己取的名字
+export function nearbyStations(saved, listed, lat, lng, maxM = 2000, n = 5) {
+  const others = listed.filter(l => !saved.some(s => s.name === l.name || meters(s.lat, s.lng, l.lat, l.lng) <= AT_STATION));
+  return [...saved, ...others].map(s => ({name: s.name, m: meters(lat, lng, s.lat, s.lng)}))
+    .filter(s => s.m <= maxM).sort((a, b) => a.m - b.m).slice(0, n);
 }
 
 const km = n => n.toLocaleString('en-US');
