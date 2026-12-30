@@ -88,9 +88,11 @@ function meters(lat1, lng1, lat2, lng2) {
 export const AT_STATION = 150; // 公尺內視為就在這一站
 // 附近的加油站，近的在前。saved 是自己存過的站，和 listed 是同一站時用自己取的名字
 export function nearbyStations(saved, listed, lat, lng, maxM = 2000, n = 5) {
-  const others = listed.filter(l => !saved.some(s => s.name === l.name || meters(s.lat, s.lng, l.lat, l.lng) <= AT_STATION));
-  return [...saved, ...others].map(s => ({name: s.name, m: meters(lat, lng, s.lat, s.lng)}))
-    .filter(s => s.m <= maxM).sort((a, b) => a.m - b.m).slice(0, n);
+  const others = listed.filter(l => !saved.some(s => meters(s.lat, s.lng, l.lat, l.lng) <= AT_STATION));
+  const near = [...saved, ...others].map(s => ({name: s.name, m: meters(lat, lng, s.lat, s.lng)}))
+    .filter(s => s.m <= maxM).sort((a, b) => a.m - b.m);
+  // 站名只到區／鄉／鎮，同名的只留最近的一間
+  return near.filter((s, i) => near.findIndex(o => o.name === s.name) === i).slice(0, n);
 }
 
 const km = n => n.toLocaleString('en-US');
