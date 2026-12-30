@@ -1,6 +1,6 @@
 import {h, svg, num, shortDate, today, field} from './dom.js';
 import {parseNum} from './calc.js';
-import {careStatus, currentOdo, dotDate, levelOf, wholePct, headline, period, TIRE, DEFAULT_TYPES} from './care.js';
+import {careStatus, currentOdo, dotDate, levelOf, wholePct, headline, period, inspection, TIRE, INSPECT, DEFAULT_TYPES} from './care.js';
 
 let ctx, list, dialog;
 
@@ -72,6 +72,22 @@ function card(t, s) {
 export const figure = (value, unit) => h('p', {class: 'figure'}, h('strong', {class: 'num'}, value), h('span', {class: 'sub'}, unit));
 export const pair = (label, value) => h('p', {class: 'sub pair num'}, h('span', {}, label), h('b', {}, value));
 
+const inspectFlag = s => s.level !== 'ok' && h('span', {class: 'flag'}, s.level === 'warn' ? '可以驗車了' : today() <= s.close ? '已過指定日' : '已逾期');
+const inspectDue = s => pair('指定日', `${shortDate(s.due)}，${s.daysLeft >= 0 ? `還剩 ${num(s.daysLeft)} 天` : `已過 ${num(-s.daysLeft)} 天`}`);
+
+function inspectCard(s) {
+  return h('div', {class: 'card'}, h('div', {class: 'row ' + s.level}, h('h2', {}, INSPECT), inspectFlag(s)), h('div', {class: 'inspect'}, inspectDue(s),
+    pair('可驗期間', `${shortDate(s.open)} – ${shortDate(s.close)}`)), h('p', {class: 'sub'}, '驗完後新增一筆「驗車」紀錄，就會換成下一次。'));
+}
+
+// 首頁的驗車提醒，進入可驗期間才出現
+export function inspectNotice(data, open) {
+  const s = inspection(data.care, today());
+  return s.level !== 'ok' && h('button', {class: 'card notice', onclick: open},
+    h('div', {class: 'row ' + s.level}, h('h2', {}, INSPECT), h('span', {class: 'row'}, inspectFlag(s), h('span', {class: 'go', 'aria-hidden': 'true'}, '›'))),
+    h('div', {class: 'inspect'}, inspectDue(s), pair('最晚', shortDate(s.close))));
+}
+
 // 首頁的保養摘要，點一下到保養頁
 export function tiles(data, open) {
   const odo = currentOdo(data);
@@ -90,7 +106,7 @@ export function tiles(data, open) {
 export function render() {
   const data = ctx.store.data(), odo = currentOdo(data);
   const items = allTypes(data).filter(t => t.type !== '其他' || t.km || t.months)
-    .map(t => card(t, careStatus(t, data.care, odo, today())));
+    .map(t => t.type === INSPECT ? inspectCard(inspection(data.care, today())) : card(t, careStatus(t, data.care, odo, today())));
   const records = [...data.care].sort((a, b) => b.date.localeCompare(a.date) || b.odo - a.odo);
   const time = h('div', {class: 'time'}, records.map(c => h('div', {},
     h('div', {class: 'row'}, h('b', {}, c.type), h('b', {class: 'num'}, c.cost === null ? '–' : `$${num(c.cost)}`)),

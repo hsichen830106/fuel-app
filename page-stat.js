@@ -1,5 +1,5 @@
 import {h, svg, num, shortDate, today} from './dom.js';
-import {tiles, figure, pair} from './page-care.js';
+import {tiles, inspectNotice, figure, pair} from './page-care.js';
 import {trips, summary, monthly, stationStats} from './calc.js';
 
 let ctx, root, picked = null; // picked：趨勢圖選取的紀錄 id，null 代表最新一筆
@@ -20,9 +20,9 @@ function credit() {
 
 export function render() {
   const {fuel, care, gaps} = ctx.store.data(), s = summary(fuel, gaps);
-  const upkeep = tiles(ctx.store.data(), () => ctx.show('care'));
+  const toCare = () => ctx.show('care'), upkeep = tiles(ctx.store.data(), toCare);
   const opened = root.querySelector('details')?.open;
-  root.replaceChildren(...[s ? stats(s) : fuel.length ? h('div', {class: 'card'}, h('p', {class: 'sub'}, '再加一次油就能看到油耗。')) : empty(),
+  root.replaceChildren(...[inspectNotice(ctx.store.data(), toCare), s ? stats(s) : fuel.length ? h('div', {class: 'card'}, h('p', {class: 'sub'}, '再加一次油就能看到油耗。')) : empty(),
     upkeep.length && h('div', {class: 'stats gap'}, upkeep), s?.avg.eco != null && trend(fuel, care, gaps),
     fuel.length && months(fuel, gaps), fuel.length && stations(fuel), care.length && costs(care), fuel.length && records(fuel, gaps, opened)].filter(Boolean));
 }
