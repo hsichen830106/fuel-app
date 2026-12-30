@@ -1,7 +1,8 @@
 import {h, svg, num, shortDate, today, field} from './dom.js';
 import {parseNum} from './calc.js';
-import {careStatus, currentOdo, dotDate, levelOf, wholePct, headline, period, inspection, TIRE, INSPECT, DEFAULT_TYPES} from './care.js';
+import {careStatus, currentOdo, dotDate, levelOf, wholePct, headline, period, inspection, daysSinceWash, TIRE, SERVICE, INSPECT, WASH, DEFAULT_TYPES} from './care.js';
 
+const NEW = '\n自訂項目'; // 不可能和真的項目名稱相同
 let ctx, list, dialog;
 
 export function mount(root, context) {
@@ -80,6 +81,11 @@ function inspectCard(s) {
     pair('可驗期間', `${shortDate(s.open)} – ${shortDate(s.close)}`)), h('p', {class: 'sub'}, '驗完後新增一筆「驗車」紀錄，就會換成下一次。'));
 }
 
+function washCard(s) {
+  return h('div', {class: 'card'}, h('div', {class: 'row'}, h('h2', {}, WASH), s && h('span', {class: 'pct num'}, s.days ? `${num(s.days)} 天前` : '今天')),
+    h('p', {class: 'sub num'}, s ? `上次 ${shortDate(s.last)}` : '新增一次「洗車」紀錄後，顯示距離上次幾天'));
+}
+
 // 首頁的驗車提醒，進入可驗期間才出現
 export function inspectNotice(data, open) {
   const s = inspection(data.care, today());
@@ -105,12 +111,14 @@ export function tiles(data, open) {
 
 export function render() {
   const data = ctx.store.data(), odo = currentOdo(data);
-  const items = allTypes(data).filter(t => t.type !== '其他' || t.km || t.months)
-    .map(t => t.type === INSPECT ? inspectCard(inspection(data.care, today())) : card(t, careStatus(t, data.care, odo, today())));
+  // 其餘項目沒設間隔就只列在紀錄裡
+  const items = allTypes(data).filter(t => [TIRE, SERVICE, INSPECT, WASH].includes(t.type) || t.km || t.months)
+    .map(t => t.type === INSPECT ? inspectCard(inspection(data.care, today())) : t.type === WASH ? washCard(daysSinceWash(data.care, today()))
+      : card(t, careStatus(t, data.care, odo, today())));
   const records = [...data.care].sort((a, b) => b.date.localeCompare(a.date) || b.odo - a.odo);
   const time = h('div', {class: 'time'}, records.map(c => h('div', {},
     h('div', {class: 'row'}, h('b', {}, c.type), h('b', {class: 'num'}, c.cost === null ? '–' : `$${num(c.cost)}`)),
-    h('div', {class: 'row sub num'}, h('span', {}, shortDate(c.date)), h('span', {}, `${num(c.odo)} km`)))));
+    h('div', {class: 'row sub num'}, h('span', {}, shortDate(c.date)), h('span', {}, `${num(c.odo)} km`)), c.note && h('p', {class: 'sub'}, c.note))));
   list.replaceChildren(...items, h('div', {class: 'card'}, h('h2', {style: {'margin-bottom': '16px'}}, '保養紀錄'),
     records.length ? time : h('p', {class: 'sub'}, '尚無紀錄')));
 }
@@ -130,18 +138,21 @@ function openForm(title, body, onsave) {
 function addRecord() {
   const data = ctx.store.data(), odoNow = currentOdo(data);
   const input = (id, props) => h('input', {id, autocomplete: 'off', ...props});
-  const type = h('select', {id: 'c-type'}, allTypes(data).map(t => h('option', {}, t.type)));
+  const type = h('select', {id: 'c-type'}, allTypes(data).map(t => h('option', {}, t.type)), h('option', {value: NEW}, '自訂項目…'));
+  const name = input('c-name', {maxlength: 20, placeholder: '例如 換雨刷'}), nameField = field('項目名稱', name);
   const date = input('c-date', {type: 'date', value: today()});
   const odo = input('c-odo', {inputmode: 'decimal', value: odoNow || ''});
   const cost = input('c-cost', {inputmode: 'decimal', placeholder: '選填'});
   const note = input('c-note', {placeholder: '選填', maxlength: 500});
   const dot = input('c-dot', {inputmode: 'numeric', maxlength: 4, placeholder: '選填，例如 3526'});
   const dotField = field('胎側製造週年（週＋年）', dot);
-  type.onchange = () => { dotField.hidden = type.value !== TIRE; };
+  type.onchange = () => { dotField.hidden = type.value !== TIRE; nameField.hidden = type.value !== NEW; };
   type.onchange();
   let confirmed = null;
-  openForm('新增保養', [field('項目', type), h('div', {class: 'two'}, field('日期', date), field('里程 km', odo)), field('費用 $', cost), dotField, field('備註', note)], () => {
+  openForm('新增保養', [field('項目', type), nameField, h('div', {class: 'two'}, field('日期', date), field('里程 km', odo)), field('費用 $', cost), dotField, field('備註', note)], () => {
     const at = parseNum(odo.value), paid = parseNum(cost.value), week = type.value === TIRE ? dot.value.normalize('NFKC').trim() : '';
+    const kind = type.value === NEW ? name.value.trim() : type.value;
+    if (!kind) return '請填項目名稱。';
     if (!date.value) return '請選日期。';
     if (date.value > today()) return '日期不能晚於今天。';
     if (!at) return '請填里程。';
@@ -149,7 +160,7 @@ function addRecord() {
     if (week && !dotDate(week)) return '製造週年是 4 個數字，例如 3526 代表 2026 年第 35 週。';
     if (week && dotDate(week) > date.value) return '製造日期不能晚於更換日期。';
     if (odoNow && at > odoNow + 1500 && confirmed !== at) { confirmed = at; return `比目前里程多 ${num(at - odoNow)} km，確定的話再按一次儲存。`; }
-    ctx.save(['care', {id: crypto.randomUUID(), date: date.value, odo: at, type: type.value, cost: paid, note: note.value.trim(), dot: week}]);
+    ctx.save(['care', {id: crypto.randomUUID(), date: date.value, odo: at, type: kind, cost: paid, note: note.value.trim(), dot: week}]);
   });
 }
 
