@@ -1,5 +1,5 @@
 // 只快取自己的靜態檔案；同步請求（POST、其他網域）完全不經手
-const CACHE = 'fuel-6dd00cef08'; // 由 npm run stamp 產生，不要手改
+const CACHE = 'fuel-74d6f85bfd'; // 由 npm run stamp 產生，不要手改
 const FILES = ['./', 'style.css', 'app.js', 'dom.js', 'store.js', 'calc.js', 'care.js', 'page-fuel.js', 'page-care.js', 'page-stat.js',
   'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'car.webp'];
 
