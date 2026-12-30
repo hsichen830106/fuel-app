@@ -38,12 +38,12 @@ const timeMeter = (t, s) => meter(s.timeUsed, '時間已用', `${shortDate(s.rec
 
 function ring(t, s) {
   const c = 2 * Math.PI * 68;
-  const color = s.timePct <= 0 ? 'var(--due-bar)' : s.timePct <= 20 ? 'var(--warn-bar)' : 'url(#g)';
+  const color = {due: 'var(--due-bar)', warn: 'var(--warn-bar)', ok: 'url(#g)'}[levelOf(s.timeUsed)];
   return h('div', {class: 'ring'},
     svg('svg', {viewBox: '0 0 154 154', 'aria-hidden': 'true'}, svg('g', {fill: 'none', 'stroke-width': 8, transform: 'rotate(-90 77 77)'},
       svg('circle', {cx: 77, cy: 77, r: 68, stroke: 'var(--track)'}),
-      s.timePct > 0 && svg('circle', {cx: 77, cy: 77, r: 68, stroke: color, 'stroke-linecap': 'round', 'stroke-dasharray': `${s.timePct / 100 * c} ${c}`}))),
-    h('div', {}, h('b', {class: 'num'}, num(s.timePct, 1) + '%'), h('span', {class: 'sub'}, period(t.months) + '剩餘')));
+      s.timeUsed > 0 && svg('circle', {cx: 77, cy: 77, r: 68, stroke: color, 'stroke-linecap': 'round', 'stroke-dasharray': `${Math.min(100, s.timeUsed) / 100 * c} ${c}`}))),
+    h('div', {}, h('b', {class: 'num'}, num(wholePct(s.timeUsed)) + '%'), h('span', {class: 'sub'}, period(t.months) + '已用')));
 }
 
 const every = t => t.km || t.months ? '每 ' + [t.km && `${num(t.km)} km`, t.months && `${t.months} 個月`].filter(Boolean).join(' 或 ') + '，點一下可修改' : '點一下設定間隔，就會顯示已用 %';
@@ -64,14 +64,22 @@ function card(t, s) {
     !t.km && !t.months && h('p', {class: 'sub num'}, `已跑 ${num(s.used)} km`));
 }
 
+// 首頁小卡的版面：大數字帶單位，下面每行標籤靠左、數值靠右
+export const figure = (value, unit) => h('p', {class: 'figure'}, h('strong', {class: 'num'}, value), h('span', {class: 'sub'}, unit));
+export const pair = (label, value) => h('p', {class: 'sub pair num'}, h('span', {}, label), h('b', {}, value));
+
 // 首頁的保養摘要，點一下到保養頁
 export function tiles(data, open) {
   const odo = currentOdo(data);
   return allTypes(data).flatMap(t => {
     const s = careStatus(t, data.care, odo, today()), top = headline(t, s);
     if (!top) return [];
-    return [h('button', {class: 'card ' + s.level, onclick: open}, h('h2', {}, t.type), h('strong', {class: 'num'}, top.pct),
-      h('p', {class: 'sub'}, top.label, h('br'), flag(s) ?? (t.type !== TIRE && s.kmLeft !== null ? `還剩 ${num(s.kmLeft)} km` : `已跑 ${num(s.used)} km`)))];
+    const limit = top.byTime ? pair('期限', period(t.months)) : pair('間隔', `${num(t.km)} km`);
+    const state = s.level === 'due' ? h('p', {class: 'sub'}, flag(s))
+      : s.level === 'warn' ? pair(flag(s), top.byTime ? `剩 ${num(s.daysLeft)} 天` : `剩 ${num(s.kmLeft)} km`)
+      : t.type !== TIRE && s.kmLeft !== null ? pair('還剩', `${num(s.kmLeft)} km`) : pair('已跑', `${num(s.used)} km`);
+    return [h('button', {class: 'card ' + s.level, onclick: open}, h('div', {class: 'row'}, h('h2', {}, t.type), h('span', {class: 'go', 'aria-hidden': 'true'}, '›')),
+      figure(top.pct, '已用'), limit, state)];
   });
 }
 
@@ -79,12 +87,12 @@ export function render() {
   const data = ctx.store.data(), odo = currentOdo(data);
   const items = allTypes(data).filter(t => t.type !== '其他' || t.km || t.months)
     .map(t => card(t, careStatus(t, data.care, odo, today())));
-  const records = [...data.care].sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo);
-  const time = h('div', {class: 'time', tabindex: 0, 'aria-label': '保養紀錄'}, records.map(c =>
-    h('div', {}, h('b', {}, c.type), h('span', {class: 'sub num'}, shortDate(c.date)), h('span', {class: 'sub num'}, c.cost === null ? `${num(c.odo)} km` : `$${num(c.cost)}`))));
+  const records = [...data.care].sort((a, b) => b.date.localeCompare(a.date) || b.odo - a.odo);
+  const time = h('div', {class: 'time'}, records.map(c => h('div', {},
+    h('div', {class: 'row'}, h('b', {}, c.type), h('b', {class: 'num'}, c.cost === null ? '–' : `$${num(c.cost)}`)),
+    h('div', {class: 'row sub num'}, h('span', {}, shortDate(c.date)), h('span', {}, `${num(c.odo)} km`)))));
   list.replaceChildren(...items, h('div', {class: 'card'}, h('h2', {style: {'margin-bottom': '16px'}}, '保養紀錄'),
     records.length ? time : h('p', {class: 'sub'}, '尚無紀錄')));
-  time.scrollLeft = time.scrollWidth;
 }
 
 function openForm(title, body, onsave) {

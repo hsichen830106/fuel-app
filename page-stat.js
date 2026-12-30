@@ -1,8 +1,8 @@
-import {h, svg, num, shortDate} from './dom.js';
-import {tiles} from './page-care.js';
+import {h, svg, num, shortDate, today} from './dom.js';
+import {tiles, figure, pair} from './page-care.js';
 import {trips, summary, monthly, stationStats} from './calc.js';
 
-let ctx, root, selected = null;
+let ctx, root, picked = null; // picked：趨勢圖選取的紀錄 id，null 代表最新一筆
 
 export function mount(el, context) {
   ctx = context;
@@ -22,15 +22,26 @@ export function render() {
   const {fuel, care, gaps} = ctx.store.data(), s = summary(fuel, gaps);
   const upkeep = tiles(ctx.store.data(), () => ctx.show('care'));
   const opened = root.querySelector('details')?.open;
-  selected = null;
-  root.replaceChildren(...[s ? stats(s) : h('div', {class: 'card'}, h('p', {class: 'sub'}, fuel.length ? '再加一次油就能看到油耗。' : '還沒有加油紀錄。')),
+  root.replaceChildren(...[s ? stats(s) : fuel.length ? h('div', {class: 'card'}, h('p', {class: 'sub'}, '再加一次油就能看到油耗。')) : empty(),
     upkeep.length && h('div', {class: 'stats gap'}, upkeep), s?.avg.eco != null && trend(fuel, care, gaps),
-    fuel.length && months(fuel, gaps), fuel.length && stations(fuel), costs(care), fuel.length && records(fuel, gaps, opened)].filter(Boolean));
+    fuel.length && months(fuel, gaps), fuel.length && stations(fuel), care.length && costs(care), fuel.length && records(fuel, gaps, opened)].filter(Boolean));
+}
+
+function empty() {
+  return h('div', {}, h('div', {class: 'card form'}, h('p', {class: 'sub'}, '還沒有加油紀錄。記下兩次加油，就能看到油耗。')),
+    h('button', {class: 'cta', onclick: () => ctx.show('fuel')}, '記錄第一次加油'));
+}
+
+function versus(last, avg) {
+  if (last === null) return null;
+  const pct = Math.round((last / avg - 1) * 100);
+  return pair('比平均', pct ? `${pct > 0 ? '高' : '低'} ${Math.abs(pct)}%` : '差不多');
 }
 
 function stats({last, avg}) {
-  const tile = (title, value, unit, mean) => h('div', {class: 'card'}, h('h2', {}, title), h('strong', {class: 'num'}, value), h('p', {class: 'sub'}, unit, h('br'), '平均 ' + mean));
-  return h('div', {class: 'stats'}, tile('最近油耗', num(last.eco, 1), 'km/L', num(avg.eco, 1)), tile('每公里油錢', '$' + num(last.perKm, 1), '最近一次', '$' + num(avg.perKm, 1)));
+  const tile = (title, value, unit, mean, diff) => h('div', {class: 'card'}, h('h2', {}, title), figure(value, unit), pair('平均', mean), diff);
+  return h('div', {class: 'stats'}, tile('最近油耗', num(last.eco, 1), 'km/L', num(avg.eco, 1), versus(last.eco, avg.eco)),
+    tile('每公里油錢', '$' + num(last.perKm, 1), '/km', '$' + num(avg.perKm, 1), versus(last.perKm, avg.perKm)));
 }
 
 function trend(fuel, care, gaps) {
@@ -68,6 +79,8 @@ function trend(fuel, care, gaps) {
     }
     return out.map(o => o.el);
   };
+  let selected = rows.findIndex(r => r.id === picked);
+  if (selected < 0) selected = pts.length - 1;
   const draw = () => {
     const s = pts[selected], check = s.note.includes('待確認');
     const order = [s, ...pts.filter(p => p !== s)];
@@ -90,20 +103,19 @@ function trend(fuel, care, gaps) {
   const pick = e => {
     const b = chart.getBoundingClientRect(), x = (e.clientX - b.left) * 306 / b.width;
     const i = pts.reduce((k, p, j) => Math.abs(p.x - x) < Math.abs(pts[k].x - x) ? j : k, 0);
-    if (i !== selected) { selected = i; draw(); }
+    if (i !== selected) { selected = i; picked = i === pts.length - 1 ? null : pts[i].id; draw(); }
   };
   chart.addEventListener('pointerdown', pick);
   chart.addEventListener('pointermove', pick);
-  selected = pts.length - 1;
   draw();
   return h('div', {class: 'card gap'}, h('div', {class: 'row'}, h('h2', {}, '油耗趨勢'), h('span', {class: 'sub'}, 'km/L')), chart, read);
 }
 
 function months(fuel, gaps) {
-  const rows = monthly(fuel, gaps).slice(-6), top = Math.max(...rows.map(m => m.total)), year = rows.at(-1).month.slice(0, 4);
+  const rows = monthly(fuel, gaps).slice(-6), top = Math.max(...rows.map(m => m.total)), year = rows.at(-1).month.slice(0, 4), now = today().slice(0, 7);
   return h('div', {class: 'card'}, h('h2', {}, '每月油錢'), rows.map(m => h('div', {class: 'month'},
     h('div', {}, h('span', {}, (m.month.startsWith(year) ? '' : m.month.slice(2, 4) + '/') + `${+m.month.slice(5)}月`), h('i', {style: {width: m.total / top * 100 + '%'}}), h('b', {class: 'num'}, '$' + num(m.total))),
-    m.eco !== null && h('p', {class: 'sub num'}, `${num(m.km)} km，平均 ${num(m.eco, 1)} km/L`))));
+    (m.month === now || m.eco !== null) && h('p', {class: 'sub num'}, h('span', {}, m.month === now && '至今'), h('span', {}, m.eco !== null && `${num(m.km)} km，平均 ${num(m.eco, 1)} km/L`)))));
 }
 
 function stations(fuel) {
@@ -115,7 +127,7 @@ function stations(fuel) {
 
 function costs(care) {
   const missing = care.filter(c => c.cost === null).length;
-  return h('div', {class: 'card'}, h('div', {class: 'row'}, h('h2', {}, '保養費總額'), h('span', {class: 'pct num'}, '$' + num(care.reduce((s, c) => s + (c.cost ?? 0), 0)))),
+  return h('div', {class: 'card gap'}, h('div', {class: 'row'}, h('h2', {}, '保養費總額'), h('span', {class: 'pct num'}, '$' + num(care.reduce((s, c) => s + (c.cost ?? 0), 0)))),
     missing > 0 && h('p', {class: 'sub'}, `${missing} 筆未填費用，可在試算表補上。`));
 }
 
