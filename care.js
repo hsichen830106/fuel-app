@@ -34,8 +34,8 @@ export function careStatus(type, care, odo, today) {
   const record = care.filter(c => c.type === type.type)
     .sort((a, b) => a.date.localeCompare(b.date) || a.odo - b.odo).at(-1);
   if (!record) return null;
-  // kmUsed、timeUsed 是已用 %，超過間隔會大於 100；timePct 是剩餘 %，給輪胎圓環用
-  const s = {record, used: Math.max(0, odo - record.odo), kmLeft: null, kmUsed: null, daysLeft: null, timeUsed: null, timePct: null, level: 'none'};
+  // kmUsed、timeUsed 是已用 %，超過間隔會大於 100
+  const s = {record, used: Math.max(0, odo - record.odo), kmLeft: null, kmUsed: null, daysLeft: null, timeUsed: null, level: 'none'};
   if (type.km) {
     s.kmLeft = type.km - s.used;
     s.kmUsed = s.used * 100 / type.km;
@@ -44,7 +44,6 @@ export function careStatus(type, care, odo, today) {
     const from = utc(dotDate(record.dot) ?? record.date), end = addMonths(iso(from), type.months);
     s.daysLeft = Math.round((end - utc(today)) / DAY);
     s.timeUsed = Math.max(0, (utc(today) - from) * 100 / (end - from));
-    s.timePct = Math.max(0, 100 - s.timeUsed);
   }
   const used = [s.kmUsed, s.timeUsed].filter(x => x !== null);
   if (used.length) s.level = levelOf(Math.max(...used));
@@ -58,10 +57,9 @@ export function currentOdo(data) {
 export const TIRE = '輪胎';
 export const period = months => months % 12 === 0 ? `${months / 12} 年` : `${months} 個月`;
 
-// 首頁只放一個數字：輪胎看期限剩餘，其他看用得較多的那種間隔
+// 首頁只放一個數字：一律是已用 %，看用得較多的那種間隔
 export function headline(type, s) {
   if (!s || s.level === 'none') return null;
-  if (type.type === TIRE && type.months) return {pct: s.timePct.toFixed(1) + '%', label: period(type.months) + '剩餘'};
   const byTime = s.kmUsed === null || s.timeUsed > s.kmUsed;
-  return {pct: wholePct(byTime ? s.timeUsed : s.kmUsed) + '%', label: byTime ? '時間已用' : '里程已用'};
+  return {pct: wholePct(byTime ? s.timeUsed : s.kmUsed) + '%', label: byTime ? period(type.months) + '期限已用' : '里程已用'};
 }

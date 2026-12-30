@@ -38,12 +38,12 @@ const timeMeter = (t, s) => meter(s.timeUsed, '時間已用', `${shortDate(s.rec
 
 function ring(t, s) {
   const c = 2 * Math.PI * 68;
-  const color = s.timePct <= 0 ? 'var(--due-bar)' : s.timePct <= 20 ? 'var(--warn-bar)' : 'url(#g)';
+  const color = {due: 'var(--due-bar)', warn: 'var(--warn-bar)', ok: 'url(#g)'}[levelOf(s.timeUsed)];
   return h('div', {class: 'ring'},
     svg('svg', {viewBox: '0 0 154 154', 'aria-hidden': 'true'}, svg('g', {fill: 'none', 'stroke-width': 8, transform: 'rotate(-90 77 77)'},
       svg('circle', {cx: 77, cy: 77, r: 68, stroke: 'var(--track)'}),
-      s.timePct > 0 && svg('circle', {cx: 77, cy: 77, r: 68, stroke: color, 'stroke-linecap': 'round', 'stroke-dasharray': `${s.timePct / 100 * c} ${c}`}))),
-    h('div', {}, h('b', {class: 'num'}, num(s.timePct, 1) + '%'), h('span', {class: 'sub'}, period(t.months) + '剩餘')));
+      s.timeUsed > 0 && svg('circle', {cx: 77, cy: 77, r: 68, stroke: color, 'stroke-linecap': 'round', 'stroke-dasharray': `${Math.min(100, s.timeUsed) / 100 * c} ${c}`}))),
+    h('div', {}, h('b', {class: 'num'}, num(wholePct(s.timeUsed)) + '%'), h('span', {class: 'sub'}, period(t.months) + '已用')));
 }
 
 const every = t => t.km || t.months ? '每 ' + [t.km && `${num(t.km)} km`, t.months && `${t.months} 個月`].filter(Boolean).join(' 或 ') + '，點一下可修改' : '點一下設定間隔，就會顯示已用 %';
@@ -70,7 +70,7 @@ export function tiles(data, open) {
   return allTypes(data).flatMap(t => {
     const s = careStatus(t, data.care, odo, today()), top = headline(t, s);
     if (!top) return [];
-    return [h('button', {class: 'card ' + s.level, onclick: open}, h('h2', {}, t.type), h('strong', {class: 'num'}, top.pct),
+    return [h('button', {class: 'card ' + s.level, onclick: open}, h('div', {class: 'row'}, h('h2', {}, t.type), h('span', {class: 'go', 'aria-hidden': 'true'}, '›')), h('strong', {class: 'num'}, top.pct),
       h('p', {class: 'sub'}, top.label, h('br'), flag(s) ?? (t.type !== TIRE && s.kmLeft !== null ? `還剩 ${num(s.kmLeft)} km` : `已跑 ${num(s.used)} km`)))];
   });
 }

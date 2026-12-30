@@ -1,5 +1,5 @@
 :root{
-  --ink:#252b36; --sub:#5b6472; --line:#a9b1bc; --track:#d3d8de;
+  --ink:#252b36; --sub:#505966; --line:#a9b1bc; --track:#d3d8de;
   --b1:#1f97ee; --b2:#2c2cff; --blue:#2b45fb;
   --grad:linear-gradient(90deg,var(--b1),var(--b2));
   --card:linear-gradient(135deg,#fff,#f1f3f6);
@@ -27,6 +27,7 @@ html,body{height:100%;background-color:var(--top)} /* iOS 用這個顏色填狀�
 body{font-family:"Avenir Next","PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background-image:var(--out);display:grid;place-items:center;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit;border:0;background:none;border-radius:0;outline:0;padding:0}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.card:active,.pill:active,nav button:active{opacity:.6}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .defs{position:absolute;width:0;height:0}
 .s1{stop-color:var(--b1)}.s2{stop-color:var(--b2)}
@@ -112,6 +113,8 @@ dialog .ok{background:var(--grad);color:#fff;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .stats+.card{margin-top:18px}
 .stats .card{margin:0;padding:18px}
+.stats .sub b{color:var(--ink)}
+.go{color:var(--sub);font-size:22px;line-height:1;margin:-3px 0}
 .stats strong{display:block;font-size:min(36px,9.2vw);font-weight:600;line-height:1.25;margin-top:4px}
 .chart{display:block;width:100%;height:auto;touch-action:pan-y;margin-top:8px}
 .chart text{font-size:12px;fill:var(--sub)}
@@ -121,7 +124,7 @@ dialog .ok{background:var(--grad);color:#fff;font-weight:600}
 .month i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--grad)}
 .month b{text-align:right} .month p{margin:2px 0 0 70px}
 .list{font-size:14px;margin-top:12px}
-summary{cursor:pointer;font-size:15px;font-weight:600;min-height:28px}
+summary{cursor:pointer;font-size:15px;font-weight:600;line-height:44px;margin:-10px 0}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 th{font-weight:400;color:var(--sub)} th,td{text-align:right;padding:8px 0;border-bottom:1px solid var(--grid)}
 th:first-child,td:first-child{text-align:left}

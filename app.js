@@ -78,6 +78,7 @@ function connectPage(again) {
 
 for (const [name, page] of Object.entries(pages)) page.mount($('#p-' + name), ctx);
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => show(b.dataset.p);
+document.addEventListener('touchstart', () => {}, {passive: true}); // iOS 要有觸控監聽，:active 按下效果才會出現
 addEventListener('online', sync);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || active === 'connect') return;
