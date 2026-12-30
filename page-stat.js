@@ -8,7 +8,7 @@ export function mount(el, context) {
   ctx = context;
   root = h('div');
   el.append(h('header', {class: 'hero'}, h('h1', {}, '2014 Toyota', h('br'), 'Previa'),
-    h('img', {src: 'car.webp', alt: '', width: 1100, height: 645})), root, credit());
+    h('img', {src: 'car.webp', alt: '', width: 1100, height: 550})), root, credit());
 }
 
 // 照片授權要求標示；修改後的圖也採同一授權
