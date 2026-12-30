@@ -1,4 +1,4 @@
-import {h, svg, num, shortDate} from './dom.js';
+import {h, svg, num, shortDate, today} from './dom.js';
 import {tiles} from './page-care.js';
 import {trips, summary, monthly, stationStats} from './calc.js';
 
@@ -111,10 +111,10 @@ function trend(fuel, care, gaps) {
 }
 
 function months(fuel, gaps) {
-  const rows = monthly(fuel, gaps).slice(-6), top = Math.max(...rows.map(m => m.total)), year = rows.at(-1).month.slice(0, 4);
+  const rows = monthly(fuel, gaps).slice(-6), top = Math.max(...rows.map(m => m.total)), year = rows.at(-1).month.slice(0, 4), now = today().slice(0, 7);
   return h('div', {class: 'card'}, h('h2', {}, '每月油錢'), rows.map(m => h('div', {class: 'month'},
     h('div', {}, h('span', {}, (m.month.startsWith(year) ? '' : m.month.slice(2, 4) + '/') + `${+m.month.slice(5)}月`), h('i', {style: {width: m.total / top * 100 + '%'}}), h('b', {class: 'num'}, '$' + num(m.total))),
-    m.eco !== null && h('p', {class: 'sub num'}, `${num(m.km)} km，平均 ${num(m.eco, 1)} km/L`))));
+    (m.month === now || m.eco !== null) && h('p', {class: 'sub num'}, h('span', {}, m.month === now && '至今'), h('span', {}, m.eco !== null && `${num(m.km)} km，平均 ${num(m.eco, 1)} km/L`)))));
 }
 
 function stations(fuel) {
