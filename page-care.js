@@ -25,16 +25,20 @@ function flag(s) {
   const over = [s.kmLeft !== null && s.kmLeft < 0 && `${num(-s.kmLeft)} km`, s.daysLeft !== null && s.daysLeft < 0 && `${num(-s.daysLeft)} 天`].filter(Boolean);
   return h('span', {class: 'flag'}, over.length ? '已超過 ' + over.join('、') : '到期了');
 }
-const bar = pct => h('div', {class: 'bar'}, h('i', {style: {width: pct + '%'}}), h('u', {style: {left: pct + '%'}}));
+const bar = (pct, mark) => h('div', {class: 'bar'}, h('i', {style: {width: pct + '%'}}), h('u', {style: {left: pct + '%'}}),
+  mark !== undefined && h('s', {style: {left: mark + '%'}}));
 
-// used 是已用 %，超過 100 時數字照實顯示、長條停在滿格
-function meter(used, title, left, right) {
+// used 是已用 %，超過 100 時數字照實顯示、長條停在滿格；mark 是紅色指針的位置
+function meter(used, title, left, right, mark) {
   return h('div', {class: levelOf(used)},
-    h('div', {class: 'row'}, h('span', {class: 'sub'}, title), h('span', {class: 'pct num'}, num(wholePct(used)) + '%')), bar(Math.min(100, used)),
+    h('div', {class: 'row'}, h('span', {class: 'sub'}, title), h('span', {class: 'pct num'}, num(wholePct(used)) + '%')), bar(Math.min(100, used), mark),
     h('div', {class: 'row sub num'}, h('span', {}, left), h('span', {}, right)));
 }
-const kmMeter = (t, s) => meter(s.kmUsed, '里程已用', `已跑 ${num(s.used)} km`, s.kmLeft >= 0 ? `還剩 ${num(s.kmLeft)} km` : `間隔 ${num(t.km)} km`);
+const kmMeter = (t, s, mark) => meter(s.kmUsed, '里程已用', `已跑 ${num(s.used)} km`, s.kmLeft >= 0 ? `還剩 ${num(s.kmLeft)} km` : `間隔 ${num(t.km)} km`, mark);
 const timeMeter = (t, s) => meter(s.timeUsed, '時間已用', `${shortDate(s.record.date)} 起`, s.daysLeft >= 0 ? `還剩 ${num(s.daysLeft)} 天` : `期限 ${t.months} 個月`);
+// 里程和時間都有間隔：同一條長條，藍色是里程，紅色指針是今天走到期限的哪裡
+const dualMeter = (t, s) => [kmMeter(t, s, Math.min(100, s.timeUsed)),
+  h('div', {class: 'row time-mark num'}, h('span', {}, `時間已用 ${num(wholePct(s.timeUsed))}%`), h('span', {}, s.daysLeft >= 0 ? `還剩 ${num(s.daysLeft)} 天` : `超過 ${num(-s.daysLeft)} 天`))];
 
 function ring(t, s) {
   const c = 2 * Math.PI * 68;
@@ -60,7 +64,7 @@ function card(t, s) {
       t.km && h('div', {class: 'gap'}, kmMeter(t, s)));
   }
   return h('button', props, title, h('p', {class: 'sub num'}, every(t)),
-    t.km && kmMeter(t, s), t.months && h('div', {class: t.km ? 'gap' : ''}, timeMeter(t, s)),
+    t.km && t.months ? dualMeter(t, s) : t.km ? kmMeter(t, s) : t.months && timeMeter(t, s),
     !t.km && !t.months && h('p', {class: 'sub num'}, `已跑 ${num(s.used)} km`));
 }
 
