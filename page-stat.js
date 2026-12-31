@@ -8,7 +8,7 @@ let ctx, root, picked = null; // picked：趨勢圖選取的紀錄 id，null 代
 export function mount(el, context) {
   ctx = context;
   root = h('div');
-  el.append(h('header', {class: 'hero'}, h('h1', {}, '2014 Toyota', h('img', {src: 'previa.webp', alt: 'Previa', width: 900, height: 106})),
+  el.append(h('header', {class: 'hero'}, h('h1', {}, h('span', {}, '2014 TOYOTA'), h('img', {src: 'previa.webp', alt: 'Previa', width: 900, height: 106})),
     h('img', {src: 'car.webp', alt: '', width: 1100, height: 550})), root, credit());
 }
 

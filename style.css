@@ -42,7 +42,10 @@ h2{font-size:15px;font-weight:600}
 /* 首頁主視覺：漸層頂端和狀態列同色，往下淡入背景 */
 html:has(#p-stat:not([hidden])){--top:var(--sky)}
 .hero{--u:min(1vw,3.9px);position:relative;display:block;height:calc(var(--pad) + 52*var(--u));margin:calc(-1*var(--pad)) -22px 14px;padding:var(--pad) 22px 0;overflow:hidden;background:linear-gradient(var(--sky),transparent 88%)}
-.hero h1{font-size:calc(11.6*var(--u));font-weight:800;line-height:1.02;letter-spacing:-.02em}
+/* 只含「2014 TOYOTA」這幾個字，由 Anybody（SIL OFL 1.1）取出 */
+@font-face{font-family:Badge;src:url(badge.woff2)}
+.hero h1{padding-top:calc(1.5*var(--u));line-height:1}
+.hero h1 span{display:block;width:max-content;font:400 calc(7.6*var(--u))/1 Badge,sans-serif;transform:skewX(-14deg);transform-origin:0 100%}
 .hero h1 img{position:relative;z-index:1;display:block;width:calc(54*var(--u));height:auto;margin-top:calc(2*var(--u))}
 .hero>img{position:absolute;left:calc(40*var(--u));bottom:0;width:calc(68*var(--u));max-width:none;height:auto}
 .card{display:block;width:100%;text-align:left;background:var(--card);border-radius:30px;box-shadow:var(--raise);padding:20px}
