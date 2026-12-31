@@ -1,14 +1,15 @@
 import {h, svg, num, shortDate, today} from './dom.js';
 import {tiles, inspectNotice, figure, pair} from './page-care.js';
 import {trips, summary, monthly, stationStats, nextFill} from './calc.js';
-import {costByType, INSPECT, WASH} from './care.js';
+import {costByType, carAge, currentOdo, INSPECT, WASH} from './care.js';
 
-let ctx, root, picked = null; // picked：趨勢圖選取的紀錄 id，null 代表最新一筆
+let ctx, root, facts, picked = null; // picked：趨勢圖選取的紀錄 id，null 代表最新一筆
 
 export function mount(el, context) {
   ctx = context;
   root = h('div');
-  el.append(h('header', {class: 'hero'}, h('h1', {}, h('span', {}, '2014 TOYOTA'), h('img', {src: 'previa.webp', alt: 'Previa', width: 900, height: 106})),
+  facts = h('dl', {class: 'facts num'});
+  el.append(h('header', {class: 'hero'}, h('h1', {}, h('span', {}, '2014 TOYOTA'), h('img', {src: 'previa.webp', alt: 'Previa', width: 900, height: 106})), facts,
     h('img', {src: 'car.webp', alt: '', width: 1100, height: 550})), root, credit());
 }
 
@@ -21,6 +22,9 @@ function credit() {
 
 export function render() {
   const {fuel, care, gaps} = ctx.store.data(), s = summary(fuel, gaps);
+  const age = carAge(today()), odo = currentOdo(ctx.store.data());
+  facts.replaceChildren(h('dt', {}, '車齡'), h('dd', {}, `${age.years} 年` + (age.months ? ` ${age.months} 個月` : '')),
+    ...(odo ? [h('dt', {}, '目前里程'), h('dd', {}, `${num(odo)} km`)] : []));
   const toCare = () => ctx.show('care'), upkeep = tiles(ctx.store.data(), toCare);
   const opened = root.querySelector('details')?.open;
   root.replaceChildren(...[inspectNotice(ctx.store.data(), toCare), next(nextFill(fuel, gaps)), s ? stats(s) : fuel.length ? h('div', {class: 'card'}, h('p', {class: 'sub'}, '再加一次油就能看到油耗。')) : empty(),

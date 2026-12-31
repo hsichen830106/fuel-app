@@ -51,6 +51,14 @@ export function careStatus(type, care, odo, today) {
   return s;
 }
 
+// 車齡從行照的原發照日期算起
+const REGISTERED = '2014-01-17';
+export function carAge(today) {
+  const [y, m, d] = REGISTERED.split('-').map(Number), [ty, tm, td] = today.split('-').map(Number);
+  const months = (ty - y) * 12 + tm - m - (td < d ? 1 : 0);
+  return {years: Math.floor(months / 12), months: months % 12};
+}
+
 export function currentOdo(data) {
   return Math.max(0, ...data.fuel.map(f => f.odo), ...data.care.map(c => c.odo));
 }

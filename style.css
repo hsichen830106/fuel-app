@@ -47,6 +47,8 @@ html:has(#p-stat:not([hidden])){--top:var(--sky)}
 .hero h1{padding-top:calc(1.5*var(--u));line-height:1}
 .hero h1 span{display:block;width:max-content;font:400 calc(7.6*var(--u))/1 Badge,sans-serif;transform:skewX(-14deg);transform-origin:0 100%}
 .hero h1 img{position:relative;z-index:1;display:block;width:calc(54*var(--u));height:auto;margin-top:calc(2*var(--u))}
+.facts{position:absolute;left:22px;bottom:calc(2*var(--u));line-height:1.3}
+.facts dt{font-size:max(12px,calc(3.2*var(--u)))}.facts dd{font-size:calc(4.3*var(--u));font-weight:600;white-space:nowrap}.facts dd+dt{margin-top:calc(1.4*var(--u))}
 .hero>img{position:absolute;left:calc(40*var(--u));bottom:0;width:calc(68*var(--u));max-width:none;height:auto}
 .card{display:block;width:100%;text-align:left;background:var(--card);border-radius:30px;box-shadow:var(--raise);padding:20px}
 .card+.card,.gap{margin-top:18px}
