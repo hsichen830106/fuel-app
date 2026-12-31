@@ -43,7 +43,8 @@ h2{font-size:15px;font-weight:600}
 html:has(#p-stat:not([hidden])){--top:var(--sky)}
 .hero{--u:min(1vw,3.9px);position:relative;display:block;height:calc(var(--pad) + 52*var(--u));margin:calc(-1*var(--pad)) -22px 14px;padding:var(--pad) 22px 0;overflow:hidden;background:linear-gradient(var(--sky),transparent 88%)}
 .hero h1{font-size:calc(11.6*var(--u));font-weight:800;line-height:1.02;letter-spacing:-.02em}
-.hero img{position:absolute;left:calc(40*var(--u));bottom:0;width:calc(68*var(--u));max-width:none;height:auto}
+.hero h1 img{position:relative;z-index:1;display:block;width:calc(54*var(--u));height:auto;margin-top:calc(2*var(--u))}
+.hero>img{position:absolute;left:calc(40*var(--u));bottom:0;width:calc(68*var(--u));max-width:none;height:auto}
 .card{display:block;width:100%;text-align:left;background:var(--card);border-radius:30px;box-shadow:var(--raise);padding:20px}
 .card+.card,.gap{margin-top:18px}
 .pill{background:var(--card);border-radius:22px;box-shadow:var(--raise-s);min-height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center}
